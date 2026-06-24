@@ -72,13 +72,13 @@ export function TestDriveForm() {
           <CalendarDays className="size-5" />
         </div>
         <div>
-          <p className="gtv-kicker">Private appointment</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-5xl">
-            Book a test drive
+          <p className="gtv-kicker">Private consultation</p>
+          <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-[-0.045em] sm:text-5xl">
+            Book your GTV KAIN test drive
           </h2>
           <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-400">
-            Send your preferred time and the GTV sales team will contact you
-            shortly.
+            Experience the 7-seater SUV in person. A GTV sales advisor will
+            contact you shortly.
           </p>
         </div>
       </div>
