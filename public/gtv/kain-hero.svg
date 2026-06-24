@@ -1,0 +1,42 @@
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1000" fill="#050505"/>
+  <path d="M0 0h1600v1000H0z" fill="url(#bg)"/>
+  <ellipse cx="800" cy="736" rx="620" ry="84" fill="#000" opacity=".72"/>
+  <path d="M235 610c38-112 129-188 272-228 101-28 217-42 348-42 174 0 303 31 387 94 46 34 84 85 113 152l-40 18H275l-40 6Z" fill="url(#body)"/>
+  <path d="M430 466c77-56 197-84 360-84 153 0 272 25 358 74 28 16 51 36 69 61H391c9-20 22-37 39-51Z" fill="#111114"/>
+  <path d="M499 461c67-34 163-51 289-51 114 0 210 17 289 51 25 11 44 26 58 44H445c13-18 31-33 54-44Z" fill="url(#glass)"/>
+  <path d="M288 590h1015c13 0 24 10 24 23v26c0 13-11 24-24 24H288c-13 0-24-11-24-24v-26c0-13 11-23 24-23Z" fill="#0B0B0D"/>
+  <path d="M286 604h1004" stroke="url(#light)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="481" cy="657" r="84" fill="#040404" stroke="#1F1F24" stroke-width="20"/>
+  <circle cx="481" cy="657" r="42" fill="#111114" stroke="#D5D7DA" stroke-opacity=".28" stroke-width="8"/>
+  <circle cx="1119" cy="657" r="84" fill="#040404" stroke="#1F1F24" stroke-width="20"/>
+  <circle cx="1119" cy="657" r="42" fill="#111114" stroke="#D5D7DA" stroke-opacity=".28" stroke-width="8"/>
+  <path d="M282 572h116c31 0 55 25 55 55v20" stroke="#C1121F" stroke-width="7" stroke-linecap="round" opacity=".82"/>
+  <path d="M1190 572h132" stroke="#B9965A" stroke-width="7" stroke-linecap="round" opacity=".86"/>
+  <path d="M606 340h274" stroke="#D5D7DA" stroke-opacity=".23"/>
+  <text x="80" y="880" fill="#D5D7DA" opacity=".42" font-family="Arial, sans-serif" font-size="28" letter-spacing="6">OFFICIAL GTV KAIN PHOTO PLACEHOLDER</text>
+  <defs>
+    <radialGradient id="bg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1030 210) rotate(134) scale(990 900)">
+      <stop stop-color="#2B0A0D"/>
+      <stop offset=".4" stop-color="#0B0B0D"/>
+      <stop offset="1" stop-color="#050505"/>
+    </radialGradient>
+    <linearGradient id="body" x1="254" x2="1345" y1="373" y2="645">
+      <stop stop-color="#D5D7DA"/>
+      <stop offset=".17" stop-color="#565B60"/>
+      <stop offset=".45" stop-color="#191A1E"/>
+      <stop offset=".76" stop-color="#272A2E"/>
+      <stop offset="1" stop-color="#B9965A"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="452" x2="1132" y1="408" y2="505">
+      <stop stop-color="#0B0B0D"/>
+      <stop offset=".5" stop-color="#24313B"/>
+      <stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <linearGradient id="light" x1="286" x2="1290" y1="604" y2="604">
+      <stop stop-color="#C1121F"/>
+      <stop offset=".55" stop-color="#D5D7DA"/>
+      <stop offset="1" stop-color="#B9965A"/>
+    </linearGradient>
+  </defs>
+</svg>

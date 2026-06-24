@@ -1,0 +1,19 @@
+<svg width="1200" height="780" viewBox="0 0 1200 780" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="780" fill="#050505"/>
+  <rect x="64" y="78" width="1072" height="624" rx="48" fill="url(#cabin)" stroke="white" stroke-opacity=".08"/>
+  <rect x="120" y="142" width="960" height="220" rx="36" fill="#0B0B0D" stroke="#D5D7DA" stroke-opacity=".12"/>
+  <rect x="330" y="178" width="540" height="126" rx="24" fill="#111114" stroke="#B9965A" stroke-opacity=".32"/>
+  <path d="M166 456c42-76 112-114 210-114h448c95 0 164 38 209 114" stroke="#D5D7DA" stroke-opacity=".22" stroke-width="18" stroke-linecap="round"/>
+  <rect x="214" y="423" width="208" height="190" rx="36" fill="#18181B" stroke="#D5D7DA" stroke-opacity=".1"/>
+  <rect x="496" y="405" width="208" height="208" rx="40" fill="#18181B" stroke="#D5D7DA" stroke-opacity=".1"/>
+  <rect x="778" y="423" width="208" height="190" rx="36" fill="#18181B" stroke="#D5D7DA" stroke-opacity=".1"/>
+  <path d="M278 477h80M560 477h80M842 477h80" stroke="#B9965A" stroke-width="5" stroke-linecap="round"/>
+  <text x="72" y="736" fill="#D5D7DA" opacity=".48" font-family="Arial, sans-serif" font-size="22" letter-spacing="5">INTERIOR PHOTO PLACEHOLDER</text>
+  <defs>
+    <linearGradient id="cabin" x1="64" y1="78" x2="1136" y2="702">
+      <stop stop-color="#18181B"/>
+      <stop offset=".48" stop-color="#0B0B0D"/>
+      <stop offset="1" stop-color="#25180C"/>
+    </linearGradient>
+  </defs>
+</svg>
