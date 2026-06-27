@@ -65,15 +65,15 @@ export function TestDriveForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="gtv-panel rounded-[2rem] p-4 sm:p-6 lg:p-8"
+      className="gtv-panel rounded-xl p-5 sm:p-8 lg:p-10"
     >
-      <div className="mb-8 flex items-start gap-4">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#f5f5f2] text-[#050505]">
+      <div className="mb-8 flex items-start gap-4 border-b border-white/12 pb-8">
+        <div className="flex size-11 shrink-0 items-center justify-center bg-[#f5f5f2] text-[#050505]">
           <CalendarDays className="size-5" />
         </div>
         <div>
-          <p className="gtv-kicker">Private consultation</p>
-          <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-[-0.045em] sm:text-5xl">
+          <p className="gtv-kicker">Test drive request</p>
+          <h2 className="mt-2 text-3xl font-medium leading-tight tracking-[-0.045em] sm:text-4xl">
             Book your GTV KAIN test drive
           </h2>
           <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-400">
@@ -83,7 +83,7 @@ export function TestDriveForm() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Full Name" error={errors.fullName?.message}>
           <input
             {...register("fullName")}
@@ -149,13 +149,15 @@ export function TestDriveForm() {
             ))}
           </select>
         </Field>
-        <Field label="Message optional" error={errors.message?.message}>
-          <textarea
-            {...register("message")}
-            className="gtv-textarea w-full"
-            placeholder="Preferred showroom, questions, or timing note"
-          />
-        </Field>
+        <div className="sm:col-span-2">
+          <Field label="Message optional" error={errors.message?.message}>
+            <textarea
+              {...register("message")}
+              className="gtv-textarea w-full"
+              placeholder="Preferred showroom, questions, or timing note"
+            />
+          </Field>
+        </div>
       </div>
 
       {serverError ? (
@@ -166,7 +168,7 @@ export function TestDriveForm() {
 
       <button
         type="submit"
-        className="gtv-button-primary mb-20 mt-6 flex w-full items-center justify-center gap-3 sm:mb-0"
+        className="gtv-button-primary mt-7 flex w-full items-center justify-center gap-3"
         disabled={isSubmitting}
       >
         {isSubmitting ? (
@@ -176,6 +178,10 @@ export function TestDriveForm() {
         )}
         {isSubmitting ? "Submitting request..." : "Submit Test Drive Request"}
       </button>
+      <p className="mt-4 text-sm leading-6 text-zinc-600">
+        By submitting, you agree that a GTV sales advisor may contact you about
+        your test drive request.
+      </p>
     </form>
   );
 }
@@ -191,7 +197,7 @@ function Field({
 }) {
   return (
     <label className="grid gap-2">
-      <span className="text-sm font-semibold text-zinc-200">{label}</span>
+      <span className="text-sm font-medium text-zinc-300">{label}</span>
       {children}
       {error ? <span className="text-sm text-red-200">{error}</span> : null}
     </label>
