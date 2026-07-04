@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Khmer";
+  src: url("/fonts/noto-sans-khmer.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
 :root {
   --gtv-black: #050505;
   --gtv-obsidian: #0b0b0d;
@@ -10,13 +34,17 @@
   --gtv-silver: #d5d7da;
   --gtv-red: #c1121f;
   --gtv-gold: #b9965a;
+  --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Instrument Sans", "Manrope", "Helvetica Neue", Arial,
+    sans-serif;
+  --font-khmer: "Noto Sans Khmer", "Manrope", sans-serif;
+  --scroll-progress: 0;
 }
 
 @theme inline {
   --color-background: var(--gtv-black);
   --color-foreground: var(--gtv-text);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter",
-    "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-body);
 }
 
 * {
@@ -26,14 +54,24 @@
 html {
   background: var(--gtv-black);
   color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter",
-    "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-body);
   text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
   background: #050505;
+}
+
+main[lang="km"] {
+  font-family: var(--font-khmer);
+}
+
+.font-display,
+main[lang="en"] h1,
+main[lang="en"] h2,
+main[lang="en"] h3 {
+  font-family: var(--font-display);
 }
 
 button,
@@ -53,7 +91,8 @@ select {
   }
 
   .gtv-kicker {
-    @apply text-xs font-medium uppercase tracking-[0.2em] text-[#b9965a];
+    @apply text-xs font-semibold uppercase text-[#c4a46a];
+    letter-spacing: 0;
   }
 
   .gtv-panel {
@@ -71,13 +110,15 @@ select {
   }
 
   .gtv-showcase-title {
-    font-size: clamp(3.65rem, 14vw, 10rem);
-    @apply font-medium uppercase leading-[0.82] tracking-[-0.075em];
+    font-size: 3.65rem;
+    @apply font-medium uppercase leading-[0.82];
+    letter-spacing: 0;
   }
 
   .gtv-spec-number {
-    font-size: clamp(1.7rem, 5.2vw, 4.5rem);
-    @apply max-w-[12ch] font-medium leading-[0.95] tracking-[-0.065em] text-[#f5f5f2];
+    font-size: 1.7rem;
+    @apply max-w-[12ch] font-medium leading-[0.95] text-[#f5f5f2];
+    letter-spacing: 0;
   }
 
   .gtv-section {
@@ -85,13 +126,15 @@ select {
   }
 
   .gtv-section-title {
-    font-size: clamp(2.35rem, 6vw, 5.25rem);
-    @apply max-w-4xl font-medium leading-[0.96] tracking-[-0.055em];
+    font-size: 2.75rem;
+    @apply max-w-4xl font-medium leading-[0.96];
+    letter-spacing: 0;
   }
 
   .gtv-story-title {
-    font-size: clamp(2.5rem, 5vw, 5rem);
-    @apply font-medium leading-[0.98] tracking-[-0.055em];
+    font-size: 2.75rem;
+    @apply font-medium leading-[0.98];
+    letter-spacing: 0;
   }
 
   .gtv-image-frame {
@@ -99,11 +142,11 @@ select {
   }
 
   .gtv-button-primary {
-    @apply min-h-14 rounded-sm bg-[#f5f5f2] px-6 text-base font-semibold text-[#050505] transition active:scale-[0.98] sm:hover:bg-white;
+    @apply min-h-14 rounded-sm bg-[#f5f5f2] px-6 text-base font-semibold text-[#050505] transition duration-300 active:scale-[0.98] sm:hover:bg-white sm:hover:shadow-[0_12px_38px_rgb(255_255_255_/_0.14)];
   }
 
   .gtv-button-secondary {
-    @apply min-h-14 rounded-sm border border-white/20 bg-black/20 px-6 text-base font-semibold text-[#f5f5f2] transition active:scale-[0.98] sm:hover:border-white/45 sm:hover:bg-white/[0.06];
+    @apply min-h-14 rounded-sm border border-white/20 bg-black/20 px-6 text-base font-semibold text-[#f5f5f2] transition duration-300 active:scale-[0.98] sm:hover:border-white/45 sm:hover:bg-white/[0.08];
   }
 
   .gtv-input {
@@ -146,6 +189,101 @@ select {
     animation: copy-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
   }
 
+  .model-visual {
+    animation: model-reveal 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .premium-header {
+    transition:
+      background-color 350ms ease,
+      box-shadow 350ms ease;
+  }
+
+  .premium-header[data-scrolled="true"] {
+    background: rgb(3 3 3 / 0.94);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.28);
+  }
+
+  .site-progress {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden bg-white/8;
+  }
+
+  .site-progress::after {
+    content: "";
+    display: block;
+    width: calc(var(--scroll-progress) * 100%);
+    height: 100%;
+    background: linear-gradient(90deg, #8d6b35, #e2c98f);
+    transition: width 80ms linear;
+  }
+
+  .premium-hero-media {
+    transform: translate3d(0, var(--parallax-y, 0), 0) scale(1.045);
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .premium-image-hover img {
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .premium-image-hover:hover img {
+      transform: scale(1.025);
+    }
+  }
+
+  .motion-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(2rem);
+    transition:
+      opacity 850ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .motion-ready [data-reveal="fade"] {
+    transform: none;
+  }
+
+  .motion-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (min-width: 640px) {
+    .gtv-showcase-title {
+      font-size: 6.5rem;
+    }
+
+    .gtv-spec-number {
+      font-size: 3rem;
+    }
+
+    .gtv-section-title,
+    .gtv-story-title {
+      font-size: 4.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .gtv-showcase-title {
+      font-size: 10rem;
+    }
+
+    .gtv-spec-number {
+      font-size: 4.5rem;
+    }
+
+    .gtv-section-title {
+      font-size: 5.25rem;
+    }
+
+    .gtv-story-title {
+      font-size: 5rem;
+    }
+  }
+
   @keyframes vehicle-reveal {
     from {
       opacity: 0;
@@ -181,11 +319,31 @@ select {
     }
   }
 
+  @keyframes model-reveal {
+    from {
+      opacity: 0.35;
+      transform: scale(1.025);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .section-reveal,
     .hero-vehicle,
-    .hero-copy {
+    .hero-copy,
+    .model-visual,
+    .motion-ready [data-reveal] {
       animation: none;
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .premium-hero-media {
+      transform: scale(1.045);
     }
   }
 }

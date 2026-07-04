@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GTV KAIN Cambodia | 7-Seater SUV",
+  title: "GTV Motor 2004 | Vehicles, Prices & Test Drives",
   description:
-    "A premium mobile-first GTV KAIN landing page for test drive requests in Cambodia.",
+    "Explore GTV vehicles and current prices, book a test drive, and visit the GTV Motor 2004 showroom in Phnom Penh.",
   icons: {
     icon: "/favicon.ico",
   },

@@ -1,12 +1,17 @@
-# GTV Motor Cambodia
+# GTV Motor 2004 Showroom
 
-Premium mobile-first QR landing website for the GTV KAIN SUV.
+English and Khmer mobile-first dealer showroom website for browsing current
+vehicles and prices, locating GTV Motor 2004, and requesting test drive
+appointments.
 
 ## Features
 
-- Cinematic GTV KAIN landing page
-- Mobile-first automotive product storytelling
-- Key specs, highlights, gallery, versions and price
+- One-tap English / Khmer language switch
+- Dealer-focused GTV Motor 2004 showroom homepage
+- Current JETTA VS, KAIN PHEV, REAHU PHEV A8, and REACHSEY 212 lineup
+- Current price and option presentation
+- Customer-provided vehicle and showroom photography
+- Sales callback and showroom appointment journey
 - Test drive request form
 - Optional Supabase write through server API
 - Optional Telegram notification through server API
@@ -36,8 +41,19 @@ The public client does not write directly to Supabase. Requests go through
 
 ## Images
 
-Current vehicle images are premium placeholders located in `public/gtv`.
-Replace them with official GTV KAIN photography before production launch.
+The current vehicle photos are customer-provided working assets. Final launch
+should use the latest client-approved photography and confirmed specifications.
+
+Original working files are preserved in the vehicle asset folders. Selected
+web-facing lineup images use semantic filenames in
+`public/vehicles/gtv-lineup/`.
+
+## Showroom Contact
+
+- Phone: `096 407 79 64`
+- Hours: daily, 8:30 AM–8:00 PM
+- Telegram and Facebook links are configured in the showroom homepage
+- Location: GTV Motor 2004, Street 2004, Phnom Penh
 
 ## Commands
 

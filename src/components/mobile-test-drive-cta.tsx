@@ -6,12 +6,12 @@ import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-export function MobileTestDriveCta() {
+export function MobileTestDriveCta({ label }: { label: string }) {
   const [heroIsVisible, setHeroIsVisible] = useState(true);
   const [formIsVisible, setFormIsVisible] = useState(false);
 
   useEffect(() => {
-    const hero = document.querySelector("#vehicle");
+    const hero = document.querySelector("#home");
     const form = document.querySelector("#test-drive");
 
     if (!hero || !form || typeof IntersectionObserver === "undefined") {
@@ -21,7 +21,7 @@ export function MobileTestDriveCta() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.target.id === "vehicle") {
+          if (entry.target.id === "home") {
             setHeroIsVisible(entry.isIntersecting);
           }
 
@@ -50,7 +50,7 @@ export function MobileTestDriveCta() {
           : "translate-y-0 opacity-100"
       )}
     >
-      Book Test Drive
+      {label}
       <ArrowRight className="size-5" />
     </Link>
   );

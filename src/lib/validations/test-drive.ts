@@ -1,6 +1,14 @@
 import { z } from "zod";
 
-export const preferredModels = ["GTV KAIN 1.6T", "GTV KAIN 2.0T"] as const;
+export const preferredModels = [
+  "GTV JETTA VS",
+  "GTV KAIN PHEV Option 4",
+  "GTV KAIN PHEV Option 5",
+  "GTV REAHU PHEV A8 Option 1",
+  "GTV REAHU PHEV A8 Option 2",
+  "GTV REACHSEY 212 Gasoline",
+  "GTV REACHSEY 212 Diesel",
+] as const;
 export const preferredLanguages = ["Khmer", "English", "Chinese"] as const;
 
 export const testDriveRequestSchema = z.object({
