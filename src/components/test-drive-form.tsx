@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, CalendarDays, Loader2 } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import type { SiteLanguage } from "@/components/showroom-home";
+import {
+  defaultSalesAdvisorId,
+  formatAdvisorSubmission,
+  getSalesAdvisorById,
+  salesAdvisors,
+} from "@/lib/sales-advisors";
 import {
   preferredLanguages,
   preferredModels,
@@ -33,6 +40,14 @@ const formCopy = {
       message: "Message (optional)",
     },
     placeholders: { name: "Your name", message: "Questions, preferred option, or appointment note" },
+    advisor: {
+      title: "Choose your sales advisor",
+      body: "Select a preferred advisor for your showroom visit, or let our team assign the best available consultant.",
+      select: "Select advisor",
+      selected: "Selected",
+      languages: "Languages",
+      specialty: "Specialty",
+    },
     submit: "Submit request",
     submitting: "Submitting request...",
     consent: "By submitting, you agree that a GTV Motor 2004 sales advisor may contact you about your request.",
@@ -53,6 +68,14 @@ const formCopy = {
       message: "សារបន្ថែម (មិនបង្ខំ)",
     },
     placeholders: { name: "ឈ្មោះរបស់អ្នក", message: "សំណួរ ជម្រើសដែលចង់បាន ឬកំណត់ចំណាំ" },
+    advisor: {
+      title: "ជ្រើសរើសបុគ្គលិកលក់",
+      body: "ជ្រើសរើសបុគ្គលិកលក់ដែលអ្នកចង់ជួប ឬឱ្យក្រុមការងាររៀបចំអ្នកប្រឹក្សាដែលសមស្របបំផុត។",
+      select: "ជ្រើសរើស",
+      selected: "បានជ្រើសរើស",
+      languages: "ភាសា",
+      specialty: "ជំនាញ",
+    },
     submit: "ផ្ញើសំណើ",
     submitting: "កំពុងផ្ញើសំណើ...",
     consent: "ពេលផ្ញើសំណើ អ្នកយល់ព្រមឱ្យបុគ្គលិកលក់ GTV Motor 2004 ទាក់ទងអំពីសំណើនេះ។",
@@ -68,8 +91,9 @@ export function TestDriveForm({
   preferredModel: PreferredModel;
 }) {
   const router = useRouter();
-  const t = formCopy[language];
+  const t = formCopy[language === "km" ? "km" : "en"];
   const [serverError, setServerError] = useState("");
+  const [selectedAdvisorId, setSelectedAdvisorId] = useState(defaultSalesAdvisorId);
   const {
     formState: { errors, isSubmitting },
     handleSubmit,
@@ -94,10 +118,16 @@ export function TestDriveForm({
 
   async function onSubmit(values: TestDriveRequestInput) {
     setServerError("");
+    const selectedAdvisor = getSalesAdvisorById(selectedAdvisorId);
+    const payload: TestDriveRequestInput = {
+      ...values,
+      message: appendAdvisorToMessage(values.message, formatAdvisorSubmission(selectedAdvisor)),
+    };
+
     const response = await fetch("/api/test-drive", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
+      body: JSON.stringify(payload),
     });
     const result = (await response.json()) as TestDriveApiResponse;
 
@@ -161,6 +191,88 @@ export function TestDriveForm({
         </div>
       </div>
 
+      <section className="mt-7 border-t border-white/12 pt-7">
+        <div className="mb-4">
+          <h3 className="text-xl font-medium text-zinc-50">{t.advisor.title}</h3>
+          <p className="mt-2 max-w-2xl text-base leading-7 text-zinc-400">{t.advisor.body}</p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {salesAdvisors.map((advisor) => {
+            const isSelected = advisor.id === selectedAdvisorId;
+
+            return (
+              <button
+                key={advisor.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedAdvisorId(advisor.id)}
+                className={`group flex min-h-[164px] w-full gap-4 rounded-[28px] border p-4 text-left transition duration-300 ${
+                  isSelected
+                    ? "border-white bg-white text-zinc-950 shadow-[0_22px_70px_rgba(255,255,255,0.14)]"
+                    : "border-white/12 bg-white/[0.04] text-zinc-100 hover:border-white/35 hover:bg-white/[0.08]"
+                }`}
+              >
+                <div
+                  className={`relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl ${
+                    isSelected ? "bg-zinc-950 text-white" : "bg-white/10 text-white"
+                  }`}
+                >
+                  {advisor.imageSrc ? (
+                    <Image
+                      src={advisor.imageSrc}
+                      alt={advisor.name}
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="text-lg font-semibold tracking-[0.18em]">{advisor.initials}</span>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-lg font-semibold leading-tight">{advisor.name}</p>
+                      <p className={`mt-1 text-sm ${isSelected ? "text-zinc-600" : "text-zinc-400"}`}>
+                        {advisor.role} · {advisor.availability}
+                      </p>
+                    </div>
+                    <span
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-full border ${
+                        isSelected ? "border-zinc-950 bg-zinc-950 text-white" : "border-white/20 text-white/70"
+                      }`}
+                    >
+                      {isSelected ? <Check className="size-4" /> : null}
+                    </span>
+                  </div>
+
+                  <div className={`mt-4 space-y-2 text-sm leading-5 ${isSelected ? "text-zinc-700" : "text-zinc-300"}`}>
+                    <p>
+                      <span className={isSelected ? "text-zinc-500" : "text-zinc-500"}>{t.advisor.languages}: </span>
+                      {advisor.languages}
+                    </p>
+                    <p>
+                      <span className={isSelected ? "text-zinc-500" : "text-zinc-500"}>{t.advisor.specialty}: </span>
+                      {advisor.specialty}
+                    </p>
+                  </div>
+
+                  <span
+                    className={`mt-4 inline-flex rounded-full px-3 py-1 text-sm font-medium ${
+                      isSelected ? "bg-zinc-950 text-white" : "bg-white/10 text-zinc-200"
+                    }`}
+                  >
+                    {isSelected ? t.advisor.selected : t.advisor.select}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {serverError ? <div className="mt-5 border border-[#c1121f]/30 bg-[#c1121f]/10 px-4 py-3 text-sm text-red-100">{serverError}</div> : null}
 
       <button type="submit" className="gtv-button-primary mt-7 flex w-full items-center justify-center gap-3" disabled={isSubmitting}>
@@ -170,6 +282,20 @@ export function TestDriveForm({
       <p className="mt-4 text-sm leading-6 text-zinc-600">{t.consent}</p>
     </form>
   );
+}
+
+function appendAdvisorToMessage(message: string | undefined, advisorNote: string) {
+  const cleanMessage = message?.trim() ?? "";
+  if (!cleanMessage) {
+    return advisorNote;
+  }
+
+  const separator = "\n\n";
+  const maxLength = 500;
+  const availableLength = maxLength - advisorNote.length - separator.length;
+  const trimmedMessage = availableLength > 0 ? cleanMessage.slice(0, availableLength).trim() : "";
+
+  return [trimmedMessage, advisorNote].filter(Boolean).join(separator);
 }
 
 function Field({ children, error, label }: { children: React.ReactNode; error?: string; label: string }) {
