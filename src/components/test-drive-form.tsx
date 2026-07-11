@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, CalendarDays, Check, Loader2, UserRound, X } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Loader2, UsersRound, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
@@ -40,22 +40,30 @@ const formCopy = {
       preferredLanguage: "Contact language",
       message: "Message (optional)",
     },
-    placeholders: { name: "Your name", message: "Questions, preferred option, or appointment note" },
+    placeholders: {
+      name: "Your name",
+      message: "Questions, preferred option, or appointment note",
+    },
     advisor: {
-      summaryTitle: "Sales advisor",
-      summaryBody: "Choose who will assist with your showroom visit before the booking is sent.",
-      choose: "Choose advisor",
-      change: "Change",
-      modalTitle: "Choose your sales advisor",
-      modalBody: "Select who you would like to contact you about your test drive, or let our showroom team assign the best available advisor.",
-      select: "Select advisor",
+      summaryTitle: "Your showroom advisor",
+      summaryBody: "Choose the person who will guide your vehicle viewing and test drive.",
+      choose: "Meet the team",
+      change: "Change advisor",
+      modalKicker: "Personal showroom experience",
+      modalTitle: "Choose who will welcome you",
+      modalBody:
+        "Select the advisor you would like to guide your showroom visit. Photos and details are kept separate for a clearer, more premium experience.",
+      railTitle: "Our sales team",
+      railHint: "Swipe to explore",
       selected: "Selected",
       languages: "Languages",
       specialty: "Specialty",
-      save: "Save selection",
-      confirm: "Confirm & submit",
+      availability: "Availability",
+      save: "Save advisor",
+      confirm: "Confirm advisor & submit",
       cancel: "Not now",
       close: "Close advisor selection",
+      teamOption: "Let our showroom team assign the best available advisor.",
     },
     submit: "Continue to advisor",
     submitting: "Submitting request...",
@@ -76,22 +84,29 @@ const formCopy = {
       preferredLanguage: "ភាសាសម្រាប់ទំនាក់ទំនង",
       message: "សារបន្ថែម (មិនបង្ខំ)",
     },
-    placeholders: { name: "ឈ្មោះរបស់អ្នក", message: "សំណួរ ជម្រើសដែលចង់បាន ឬកំណត់ចំណាំ" },
+    placeholders: {
+      name: "ឈ្មោះរបស់អ្នក",
+      message: "សំណួរ ជម្រើសដែលចង់បាន ឬកំណត់ចំណាំ",
+    },
     advisor: {
-      summaryTitle: "បុគ្គលិកលក់",
-      summaryBody: "ជ្រើសរើសអ្នកដែលនឹងជួយអ្នកនៅពេលមកបន្ទប់តាំងបង្ហាញ មុនពេលផ្ញើការកក់។",
-      choose: "ជ្រើសរើសបុគ្គលិក",
-      change: "ប្តូរ",
-      modalTitle: "ជ្រើសរើសបុគ្គលិកលក់របស់អ្នក",
-      modalBody: "ជ្រើសរើសអ្នកដែលអ្នកចង់ឱ្យទាក់ទងអំពីការបើកសាកល្បង ឬឱ្យក្រុមការងាររៀបចំបុគ្គលិកដែលសមស្របបំផុត។",
-      select: "ជ្រើសរើស",
+      summaryTitle: "បុគ្គលិកណែនាំរបស់អ្នក",
+      summaryBody: "ជ្រើសរើសអ្នកដែលនឹងជួយណែនាំការមើលរថយន្ត និងការបើកសាកល្បង។",
+      choose: "ស្គាល់ក្រុមការងារ",
+      change: "ប្តូរបុគ្គលិក",
+      modalKicker: "បទពិសោធន៍ផ្ទាល់ខ្លួននៅបន្ទប់តាំងបង្ហាញ",
+      modalTitle: "ជ្រើសរើសអ្នកដែលនឹងទទួលស្វាគមន៍អ្នក",
+      modalBody: "ជ្រើសរើសបុគ្គលិកដែលអ្នកចង់ឱ្យណែនាំពេលមកបន្ទប់តាំងបង្ហាញ។ រូបភាព និងព័ត៌មានត្រូវបានបំបែកឱ្យច្បាស់។",
+      railTitle: "ក្រុមបុគ្គលិកលក់របស់យើង",
+      railHint: "អូសដើម្បីមើល",
       selected: "បានជ្រើសរើស",
       languages: "ភាសា",
       specialty: "ជំនាញ",
-      save: "រក្សាទុកជម្រើស",
-      confirm: "បញ្ជាក់ និងផ្ញើ",
+      availability: "ស្ថានភាព",
+      save: "រក្សាទុកបុគ្គលិក",
+      confirm: "បញ្ជាក់បុគ្គលិក និងផ្ញើ",
       cancel: "មិនទាន់ទេ",
       close: "បិទការជ្រើសរើសបុគ្គលិក",
+      teamOption: "ឱ្យក្រុមបន្ទប់តាំងបង្ហាញរៀបចំបុគ្គលិកដែលសមស្របបំផុត។",
     },
     submit: "បន្តទៅជ្រើសរើសបុគ្គលិក",
     submitting: "កំពុងផ្ញើសំណើ...",
@@ -113,11 +128,14 @@ export function TestDriveForm({
   const t = formCopy[language === "km" ? "km" : "en"];
   const [serverError, setServerError] = useState("");
   const [selectedAdvisorId, setSelectedAdvisorId] = useState(defaultSalesAdvisorId);
+  const [draftAdvisorId, setDraftAdvisorId] = useState(defaultSalesAdvisorId);
   const [isAdvisorOpen, setIsAdvisorOpen] = useState(false);
   const [advisorModalMode, setAdvisorModalMode] = useState<AdvisorModalMode>("choose");
   const [pendingValues, setPendingValues] = useState<TestDriveRequestInput | null>(null);
   const [isSending, setIsSending] = useState(false);
+
   const selectedAdvisor = getSalesAdvisorById(selectedAdvisorId);
+  const draftAdvisor = getSalesAdvisorById(draftAdvisorId);
 
   const {
     formState: { errors },
@@ -142,22 +160,16 @@ export function TestDriveForm({
   }, [preferredModel, setValue]);
 
   useEffect(() => {
-    if (!isAdvisorOpen) {
-      return;
-    }
+    if (!isAdvisorOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !isSending) {
-        setIsAdvisorOpen(false);
-        setPendingValues(null);
-      }
+      if (event.key === "Escape" && !isSending) closeAdvisorModal();
     }
 
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
@@ -165,15 +177,14 @@ export function TestDriveForm({
   }, [isAdvisorOpen, isSending]);
 
   function openAdvisorModal(mode: AdvisorModalMode) {
+    setDraftAdvisorId(selectedAdvisorId);
     setAdvisorModalMode(mode);
     setIsAdvisorOpen(true);
   }
 
   function closeAdvisorModal() {
-    if (isSending) {
-      return;
-    }
-
+    if (isSending) return;
+    setDraftAdvisorId(selectedAdvisorId);
     setIsAdvisorOpen(false);
     setPendingValues(null);
   }
@@ -184,11 +195,11 @@ export function TestDriveForm({
     openAdvisorModal("submit");
   }
 
-  async function submitBooking(values: TestDriveRequestInput) {
+  async function submitBooking(values: TestDriveRequestInput, advisorId: string) {
     setServerError("");
     setIsSending(true);
 
-    const advisor = getSalesAdvisorById(selectedAdvisorId);
+    const advisor = getSalesAdvisorById(advisorId);
     const payload: TestDriveRequestInput = {
       ...values,
       message: appendAdvisorToMessage(values.message, formatAdvisorSubmission(advisor)),
@@ -220,13 +231,15 @@ export function TestDriveForm({
   }
 
   async function confirmAdvisorSelection() {
+    setSelectedAdvisorId(draftAdvisorId);
+
     if (advisorModalMode === "choose") {
       setIsAdvisorOpen(false);
       return;
     }
 
     if (pendingValues) {
-      await submitBooking(pendingValues);
+      await submitBooking(pendingValues, draftAdvisorId);
     }
   }
 
@@ -284,29 +297,37 @@ export function TestDriveForm({
         </div>
 
         <section className="mt-7 border-t border-white/12 pt-7">
-          <div className="flex flex-col gap-4 rounded-[24px] border border-white/12 bg-white/[0.035] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <div className="flex min-w-0 items-center gap-4">
-              <AdvisorAvatar advisor={selectedAdvisor} size="summary" />
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-zinc-400">{t.advisor.summaryTitle}</p>
-                <p className="mt-1 truncate text-lg font-semibold text-white">{selectedAdvisor.name}</p>
-                <p className="mt-1 line-clamp-2 text-sm leading-5 text-zinc-500">
-                  {selectedAdvisor.isFallback ? t.advisor.summaryBody : `${selectedAdvisor.languages} · ${selectedAdvisor.specialty}`}
-                </p>
+          <div className="relative overflow-hidden rounded-[28px] border border-white/12 bg-[linear-gradient(135deg,rgba(255,255,255,0.07),rgba(255,255,255,0.025))] p-4 sm:p-5">
+            <div className="pointer-events-none absolute -right-10 -top-14 size-44 rounded-full bg-[#d6b77c]/10 blur-3xl" />
+            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-4">
+                {selectedAdvisor.isFallback ? <AdvisorGroupCollage compact /> : <AdvisorAvatar advisor={selectedAdvisor} size="summary" />}
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d6b77c]">{t.advisor.summaryTitle}</p>
+                  <p className="mt-2 truncate text-xl font-semibold text-white">{selectedAdvisor.name}</p>
+                  <p className="mt-1 line-clamp-2 max-w-xl text-sm leading-6 text-zinc-400">
+                    {selectedAdvisor.isFallback ? t.advisor.summaryBody : `${selectedAdvisor.languages} · ${selectedAdvisor.specialty}`}
+                  </p>
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => openAdvisorModal("choose")}
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 border border-white/20 bg-black/20 px-5 text-sm font-semibold text-white transition hover:border-white/45 hover:bg-white/[0.08]"
+              >
+                <UsersRound className="size-4" />
+                {selectedAdvisor.id === defaultSalesAdvisorId ? t.advisor.choose : t.advisor.change}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => openAdvisorModal("choose")}
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-white/45 hover:bg-white/[0.07]"
-            >
-              <UserRound className="size-4" />
-              {selectedAdvisor.id === defaultSalesAdvisorId ? t.advisor.choose : t.advisor.change}
-            </button>
           </div>
         </section>
 
-        {serverError ? <div className="mt-5 border border-[#c1121f]/30 bg-[#c1121f]/10 px-4 py-3 text-sm text-red-100">{serverError}</div> : null}
+        {serverError ? (
+          <div className="mt-5 border border-[#c1121f]/30 bg-[#c1121f]/10 px-4 py-3 text-sm text-red-100">
+            {serverError}
+          </div>
+        ) : null}
 
         <button type="submit" className="gtv-button-primary mt-7 flex w-full items-center justify-center gap-3" disabled={isSending}>
           {isSending ? <Loader2 className="size-5 animate-spin" /> : <ArrowRight className="size-5" />}
@@ -322,22 +343,22 @@ export function TestDriveForm({
             aria-label={t.advisor.close}
             onClick={closeAdvisorModal}
             disabled={isSending}
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/85 backdrop-blur-md"
           />
 
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="advisor-dialog-title"
-            className="relative z-10 flex max-h-[90svh] w-full flex-col overflow-hidden rounded-t-[30px] border border-white/12 bg-[#101012] shadow-[0_-24px_90px_rgba(0,0,0,0.75)] sm:max-w-3xl sm:rounded-[30px] sm:shadow-[0_30px_120px_rgba(0,0,0,0.7)]"
+            className="relative z-10 flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-[32px] border border-white/12 bg-[#0d0d0f] shadow-[0_-24px_90px_rgba(0,0,0,0.78)] sm:max-w-6xl sm:rounded-[32px] sm:shadow-[0_30px_140px_rgba(0,0,0,0.78)]"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-5 sm:px-7 sm:py-6">
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-5 sm:px-8 sm:py-7">
               <div>
-                <p className="gtv-kicker">GTV Motor 2004</p>
-                <h3 id="advisor-dialog-title" className="mt-2 text-2xl font-semibold text-white sm:text-3xl">
+                <p className="gtv-kicker">{t.advisor.modalKicker}</p>
+                <h3 id="advisor-dialog-title" className="mt-2 text-3xl font-semibold leading-tight text-white sm:text-4xl">
                   {t.advisor.modalTitle}
                 </h3>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400 sm:text-base sm:leading-7">
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400 sm:text-base sm:leading-7">
                   {t.advisor.modalBody}
                 </p>
               </div>
@@ -352,58 +373,95 @@ export function TestDriveForm({
               </button>
             </div>
 
-            <div className="overflow-y-auto px-4 py-4 sm:px-7 sm:py-6">
-              <div className="grid gap-3 sm:grid-cols-2">
-                {salesAdvisors.map((advisor) => {
-                  const isSelected = advisor.id === selectedAdvisorId;
+            <div className="overflow-y-auto px-4 py-5 sm:px-8 sm:py-7">
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <p className="text-sm font-semibold text-white">{t.advisor.railTitle}</p>
+                <p className="text-xs uppercase tracking-[0.18em] text-zinc-500 sm:hidden">{t.advisor.railHint}</p>
+              </div>
 
-                  return (
-                    <button
-                      key={advisor.id}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setSelectedAdvisorId(advisor.id)}
-                      className={`flex w-full items-center gap-3 rounded-[22px] border p-3 text-left transition duration-200 sm:p-4 ${
-                        advisor.isFallback ? "sm:col-span-2" : ""
-                      } ${
-                        isSelected
-                          ? "border-white bg-white text-zinc-950 shadow-[0_16px_50px_rgba(255,255,255,0.12)]"
-                          : "border-white/12 bg-white/[0.035] text-white hover:border-white/30 hover:bg-white/[0.065]"
-                      }`}
-                    >
-                      <AdvisorAvatar advisor={advisor} size="option" inverted={isSelected} />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="truncate text-base font-semibold sm:text-lg">{advisor.name}</p>
-                            <p className={`mt-1 text-xs sm:text-sm ${isSelected ? "text-zinc-600" : "text-zinc-400"}`}>
-                              {advisor.role} · {advisor.availability}
-                            </p>
-                          </div>
+              <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:overflow-visible sm:px-0" role="radiogroup">
+                <div className="flex min-w-max snap-x snap-mandatory gap-3 sm:grid sm:min-w-0 sm:grid-cols-5 sm:gap-4">
+                  {salesAdvisors.map((advisor) => {
+                    const isSelected = advisor.id === draftAdvisorId;
+
+                    return (
+                      <button
+                        key={advisor.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => setDraftAdvisorId(advisor.id)}
+                        className={`group w-[72vw] max-w-[260px] shrink-0 snap-center overflow-hidden rounded-[28px] border bg-[#141416] text-left transition duration-300 sm:w-auto sm:max-w-none ${
+                          isSelected
+                            ? "border-white shadow-[0_24px_70px_rgba(255,255,255,0.13)] sm:-translate-y-1"
+                            : "border-white/12 hover:border-white/35"
+                        }`}
+                      >
+                        <div className="relative aspect-[4/5] overflow-hidden bg-zinc-900">
+                          {advisor.isFallback ? (
+                            <AdvisorGroupCollage />
+                          ) : (
+                            <Image
+                              src={advisor.imageSrc ?? ""}
+                              alt={advisor.name}
+                              fill
+                              sizes="(max-width: 639px) 72vw, 190px"
+                              className="object-cover object-top transition duration-500 group-hover:scale-[1.02]"
+                            />
+                          )}
+
                           <span
-                            className={`grid size-7 shrink-0 place-items-center rounded-full border ${
-                              isSelected ? "border-zinc-950 bg-zinc-950 text-white" : "border-white/20 text-transparent"
+                            className={`absolute right-3 top-3 grid size-8 place-items-center rounded-full border backdrop-blur-md ${
+                              isSelected
+                                ? "border-white bg-white text-black"
+                                : "border-white/25 bg-black/30 text-transparent"
                             }`}
                           >
                             <Check className="size-4" />
                           </span>
                         </div>
-                        <p className={`mt-2 text-xs leading-5 sm:text-sm ${isSelected ? "text-zinc-700" : "text-zinc-300"}`}>
-                          <span className={isSelected ? "text-zinc-500" : "text-zinc-500"}>{t.advisor.languages}: </span>
-                          {advisor.languages}
-                        </p>
-                        <p className={`line-clamp-2 text-xs leading-5 sm:text-sm ${isSelected ? "text-zinc-700" : "text-zinc-300"}`}>
-                          <span className={isSelected ? "text-zinc-500" : "text-zinc-500"}>{t.advisor.specialty}: </span>
-                          {advisor.specialty}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
+
+                        <div className="min-h-[176px] border-t border-white/10 bg-[#141416] p-4">
+                          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#d6b77c]">
+                            {advisor.role}
+                          </p>
+                          <p className="mt-2 text-xl font-semibold leading-tight text-white">
+                            {advisor.name}
+                          </p>
+                          <p className="mt-3 text-sm leading-6 text-zinc-400">
+                            {advisor.isFallback ? t.advisor.teamOption : advisor.specialty}
+                          </p>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <span className="rounded-full border border-white/10 px-2.5 py-1 text-[0.7rem] text-zinc-300">
+                              {advisor.languages}
+                            </span>
+                            <span className="rounded-full border border-white/10 px-2.5 py-1 text-[0.7rem] text-zinc-300">
+                              {advisor.availability}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-3 rounded-[28px] border border-white/12 bg-white/[0.04] p-4 sm:p-5">
+                <div className="flex items-center gap-4">
+                  {draftAdvisor.isFallback ? <AdvisorGroupCollage compact /> : <AdvisorAvatar advisor={draftAdvisor} size="detail" />}
+                  <div className="min-w-0">
+                    <p className="truncate text-xl font-semibold text-white sm:text-2xl">{draftAdvisor.name}</p>
+                    <p className="mt-1 text-sm text-zinc-400">{draftAdvisor.role} · {draftAdvisor.availability}</p>
+                    <p className="mt-3 text-sm leading-6 text-zinc-400">
+                      <span className="text-zinc-500">{t.advisor.specialty}: </span>
+                      {draftAdvisor.isFallback ? t.advisor.teamOption : draftAdvisor.specialty}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="grid gap-3 border-t border-white/10 bg-black/20 px-5 py-4 sm:grid-cols-[0.45fr_1fr] sm:px-7 sm:py-5">
+            <div className="grid gap-3 border-t border-white/10 bg-black/25 px-5 py-4 sm:grid-cols-[0.4fr_1fr] sm:px-8 sm:py-5">
               <button
                 type="button"
                 onClick={closeAdvisorModal}
@@ -419,11 +477,7 @@ export function TestDriveForm({
                 className="gtv-button-primary flex min-h-12 items-center justify-center gap-3 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSending ? <Loader2 className="size-5 animate-spin" /> : <ArrowRight className="size-5" />}
-                {isSending
-                  ? t.submitting
-                  : advisorModalMode === "submit"
-                    ? t.advisor.confirm
-                    : t.advisor.save}
+                {isSending ? t.submitting : advisorModalMode === "submit" ? t.advisor.confirm : t.advisor.save}
               </button>
             </div>
           </section>
@@ -433,30 +487,18 @@ export function TestDriveForm({
   );
 }
 
-function AdvisorAvatar({
-  advisor,
-  inverted = false,
-  size,
-}: {
-  advisor: SalesAdvisor;
-  inverted?: boolean;
-  size: "summary" | "option";
-}) {
-  const sizeClass = size === "summary" ? "size-14 rounded-2xl" : "size-14 rounded-2xl sm:size-16";
+function AdvisorAvatar({ advisor, size }: { advisor: SalesAdvisor; size: "summary" | "detail" }) {
+  const sizeClass = size === "summary" ? "size-[72px] rounded-[22px]" : "size-[76px] rounded-[24px] sm:size-[88px]";
 
   return (
-    <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden ${sizeClass} ${
-        inverted ? "bg-zinc-950 text-white" : "bg-white/10 text-white"
-      }`}
-    >
+    <div className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-white/10 text-white ${sizeClass}`}>
       {advisor.imageSrc ? (
         <Image
           src={advisor.imageSrc}
           alt={advisor.name}
           fill
-          sizes={size === "summary" ? "56px" : "64px"}
-          className="object-cover"
+          sizes={size === "summary" ? "72px" : "88px"}
+          className="object-cover object-top"
         />
       ) : (
         <span className="text-sm font-semibold tracking-[0.16em]">{advisor.initials}</span>
@@ -465,11 +507,35 @@ function AdvisorAvatar({
   );
 }
 
+function AdvisorGroupCollage({ compact = false }: { compact?: boolean }) {
+  const advisorsWithImages = salesAdvisors.filter((advisor) => advisor.imageSrc).slice(0, 4);
+
+  return (
+    <div
+      className={
+        compact
+          ? "relative grid size-[72px] shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-[22px] border border-white/12 bg-white/10"
+          : "absolute inset-0 grid grid-cols-2 grid-rows-2 bg-zinc-900"
+      }
+    >
+      {advisorsWithImages.map((advisor) => (
+        <div key={advisor.id} className="relative overflow-hidden">
+          <Image
+            src={advisor.imageSrc ?? ""}
+            alt={advisor.name}
+            fill
+            sizes={compact ? "36px" : "(max-width: 639px) 36vw, 95px"}
+            className="object-cover object-top"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function appendAdvisorToMessage(message: string | undefined, advisorNote: string) {
   const cleanMessage = message?.trim() ?? "";
-  if (!cleanMessage) {
-    return advisorNote;
-  }
+  if (!cleanMessage) return advisorNote;
 
   const separator = "\n\n";
   const maxLength = 500;
