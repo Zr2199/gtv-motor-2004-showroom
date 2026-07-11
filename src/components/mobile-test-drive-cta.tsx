@@ -44,7 +44,7 @@ export function MobileTestDriveCta({ label }: { label: string }) {
     <Link
       href="#test-drive"
       className={cn(
-        "fixed bottom-4 left-4 right-4 z-50 flex min-h-14 items-center justify-center gap-3 bg-[#f5f5f2] px-5 text-base font-semibold text-black shadow-[0_18px_54px_rgb(0_0_0_/_0.55)] transition duration-300 sm:hidden",
+        "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 flex min-h-14 items-center justify-center gap-3 border border-black/10 bg-[#f5f5f2] px-5 text-base font-semibold text-black shadow-[0_14px_44px_rgb(0_0_0_/_0.5)] transition duration-300 sm:hidden",
         shouldHide
           ? "pointer-events-none translate-y-24 opacity-0"
           : "translate-y-0 opacity-100"

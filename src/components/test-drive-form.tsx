@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CalendarDays, Check, Loader2, UsersRound, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
 import type { SiteLanguage } from "@/components/showroom-home";
@@ -113,6 +113,49 @@ const formCopy = {
     consent: "ពេលផ្ញើសំណើ អ្នកយល់ព្រមឱ្យបុគ្គលិកលក់ GTV Motor 2004 ទាក់ទងអំពីសំណើនេះ។",
     fallbackError: "មិនអាចផ្ញើសំណើបានទេ។",
   },
+  zh: {
+    kicker: "展厅预约",
+    title: "预约 GTV 试驾",
+    body: "选择您感兴趣的车型和到店时间，我们的销售顾问会与您联系并确认预约。",
+    fields: {
+      fullName: "姓名",
+      phoneNumber: "电话号码",
+      telegramUsername: "Telegram 用户名（选填）",
+      preferredModel: "意向车型",
+      preferredDate: "到店日期",
+      preferredTime: "到店时间",
+      preferredLanguage: "联系语言",
+      message: "备注（选填）",
+    },
+    placeholders: {
+      name: "请输入您的姓名",
+      message: "可填写车型版本、颜色偏好或其他预约需求",
+    },
+    advisor: {
+      summaryTitle: "您的展厅销售顾问",
+      summaryBody: "选择一位顾问，为您介绍车辆并陪同完成试驾。",
+      choose: "查看销售团队",
+      change: "更换顾问",
+      modalKicker: "专属展厅接待",
+      modalTitle: "选择接待您的销售顾问",
+      modalBody: "选择您希望联系和接待您的销售顾问。人物照片与信息分开展示，查看更清晰。",
+      railTitle: "销售团队",
+      railHint: "左右滑动查看更多",
+      selected: "已选择",
+      languages: "语言",
+      specialty: "擅长",
+      availability: "状态",
+      save: "保存选择",
+      confirm: "确认顾问并提交",
+      cancel: "暂不选择",
+      close: "关闭销售顾问选择",
+      teamOption: "由展厅团队为您安排当前最合适的销售顾问。",
+    },
+    submit: "继续选择销售顾问",
+    submitting: "正在提交预约...",
+    consent: "提交即表示您同意 GTV Motor 2004 销售顾问就本次预约与您联系。",
+    fallbackError: "预约提交失败，请稍后再试。",
+  },
 } as const;
 
 type AdvisorModalMode = "choose" | "submit";
@@ -125,7 +168,7 @@ export function TestDriveForm({
   preferredModel: PreferredModel;
 }) {
   const router = useRouter();
-  const t = formCopy[language === "km" ? "km" : "en"];
+  const t = formCopy[language];
   const [serverError, setServerError] = useState("");
   const [selectedAdvisorId, setSelectedAdvisorId] = useState(defaultSalesAdvisorId);
   const [draftAdvisorId, setDraftAdvisorId] = useState(defaultSalesAdvisorId);
@@ -133,6 +176,8 @@ export function TestDriveForm({
   const [advisorModalMode, setAdvisorModalMode] = useState<AdvisorModalMode>("choose");
   const [pendingValues, setPendingValues] = useState<TestDriveRequestInput | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const modalRef = useRef<HTMLElement>(null);
+  const modalCloseButtonRef = useRef<HTMLButtonElement>(null);
 
   const selectedAdvisor = getSalesAdvisorById(selectedAdvisorId);
   const draftAdvisor = getSalesAdvisorById(draftAdvisorId);
@@ -152,7 +197,7 @@ export function TestDriveForm({
   });
 
   useEffect(() => {
-    setValue("preferredLanguage", language === "km" ? "Khmer" : "English");
+    setValue("preferredLanguage", language === "km" ? "Khmer" : language === "zh" ? "Chinese" : "English");
   }, [language, setValue]);
 
   useEffect(() => {
@@ -164,9 +209,29 @@ export function TestDriveForm({
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    modalCloseButtonRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !isSending) closeAdvisorModal();
+      if (event.key === "Escape" && !isSending) {
+        setDraftAdvisorId(selectedAdvisorId);
+        setIsAdvisorOpen(false);
+        setPendingValues(null);
+      }
+      if (event.key === "Tab") {
+        const focusable = Array.from(
+          modalRef.current?.querySelectorAll<HTMLElement>("button:not([disabled])") ?? [],
+        );
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -174,7 +239,7 @@ export function TestDriveForm({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isAdvisorOpen, isSending]);
+  }, [isAdvisorOpen, isSending, selectedAdvisorId]);
 
   function openAdvisorModal(mode: AdvisorModalMode) {
     setDraftAdvisorId(selectedAdvisorId);
@@ -245,8 +310,8 @@ export function TestDriveForm({
 
   return (
     <>
-      <form onSubmit={handleSubmit(onValidatedSubmit)} className="gtv-panel p-5 sm:p-8 lg:p-10">
-        <div className="mb-8 flex items-start gap-4 border-b border-white/12 pb-8">
+      <form onSubmit={handleSubmit(onValidatedSubmit)} noValidate aria-busy={isSending} className="gtv-panel p-5 sm:p-8 lg:p-10">
+        <div className="mb-7 flex items-start gap-4 border-b border-white/12 pb-7 sm:mb-8 sm:pb-8">
           <div className="flex size-11 shrink-0 items-center justify-center bg-[#f5f5f2] text-[#050505]">
             <CalendarDays className="size-5" />
           </div>
@@ -257,41 +322,42 @@ export function TestDriveForm({
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-x-5 gap-y-5 sm:grid-cols-2 sm:gap-y-6">
           <Field label={t.fields.fullName} error={errors.fullName?.message}>
-            <input {...register("fullName")} className="gtv-input w-full" placeholder={t.placeholders.name} />
+            <input {...register("fullName")} aria-invalid={Boolean(errors.fullName)} autoComplete="name" className="gtv-input w-full" placeholder={t.placeholders.name} />
           </Field>
           <Field label={t.fields.phoneNumber} error={errors.phoneNumber?.message}>
-            <input {...register("phoneNumber")} className="gtv-input w-full" inputMode="tel" placeholder="+855 ..." />
+            <input {...register("phoneNumber")} aria-invalid={Boolean(errors.phoneNumber)} autoComplete="tel" className="gtv-input w-full" inputMode="tel" placeholder="+855 ..." />
           </Field>
           <Field label={t.fields.telegramUsername} error={errors.telegramUsername?.message}>
-            <input {...register("telegramUsername")} className="gtv-input w-full" placeholder="@username" />
+            <input {...register("telegramUsername")} aria-invalid={Boolean(errors.telegramUsername)} autoComplete="off" className="gtv-input w-full" placeholder="@username" />
           </Field>
           <Field label={t.fields.preferredModel} error={errors.preferredModel?.message}>
-            <select {...register("preferredModel")} className="gtv-input w-full">
-              {preferredModels.map((model) => <option key={model} value={model}>{model}</option>)}
+            <select {...register("preferredModel")} aria-invalid={Boolean(errors.preferredModel)} className="gtv-input w-full">
+              {preferredModels.map((model) => <option key={model} value={model}>{localizeModel(model, language)}</option>)}
             </select>
           </Field>
           <Field label={t.fields.preferredDate} error={errors.preferredDate?.message}>
-            <input {...register("preferredDate")} className="gtv-input w-full" type="date" />
+            <input {...register("preferredDate")} aria-invalid={Boolean(errors.preferredDate)} className="gtv-input w-full [color-scheme:dark]" type="date" />
           </Field>
           <Field label={t.fields.preferredTime} error={errors.preferredTime?.message}>
-            <select {...register("preferredTime")} className="gtv-input w-full" defaultValue="10:00">
+            <select {...register("preferredTime")} aria-invalid={Boolean(errors.preferredTime)} className="gtv-input w-full" defaultValue="10:00">
               {timeOptions.map((time) => <option key={time} value={time}>{time}</option>)}
             </select>
           </Field>
           <Field label={t.fields.preferredLanguage} error={errors.preferredLanguage?.message}>
             <select
               {...register("preferredLanguage")}
+              aria-invalid={Boolean(errors.preferredLanguage)}
               className="gtv-input w-full"
-              defaultValue={language === "km" ? "Khmer" : "English"}
+              defaultValue={language === "km" ? "Khmer" : language === "zh" ? "Chinese" : "English"}
             >
-              {preferredLanguages.map((item) => <option key={item} value={item}>{item}</option>)}
+              {preferredLanguages.map((item) => <option key={item} value={item}>{localizePreferredLanguage(item, language)}</option>)}
             </select>
           </Field>
-          <div className="sm:col-span-2">
+          <div className="min-w-0 sm:col-span-2">
             <Field label={t.fields.message} error={errors.message?.message}>
-              <textarea {...register("message")} className="gtv-textarea w-full" placeholder={t.placeholders.message} />
+              <textarea {...register("message")} aria-invalid={Boolean(errors.message)} className="gtv-textarea w-full" placeholder={t.placeholders.message} />
             </Field>
           </div>
         </div>
@@ -304,9 +370,9 @@ export function TestDriveForm({
                 {selectedAdvisor.isFallback ? <AdvisorGroupCollage compact /> : <AdvisorAvatar advisor={selectedAdvisor} size="summary" />}
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d6b77c]">{t.advisor.summaryTitle}</p>
-                  <p className="mt-2 truncate text-xl font-semibold text-white">{selectedAdvisor.name}</p>
+                  <p className="mt-2 truncate text-xl font-semibold text-white">{localizeAdvisor(selectedAdvisor, language).name}</p>
                   <p className="mt-1 line-clamp-2 max-w-xl text-sm leading-6 text-zinc-400">
-                    {selectedAdvisor.isFallback ? t.advisor.summaryBody : `${selectedAdvisor.languages} · ${selectedAdvisor.specialty}`}
+                    {selectedAdvisor.isFallback ? t.advisor.summaryBody : `${localizeAdvisor(selectedAdvisor, language).languages} · ${localizeAdvisor(selectedAdvisor, language).specialty}`}
                   </p>
                 </div>
               </div>
@@ -324,12 +390,12 @@ export function TestDriveForm({
         </section>
 
         {serverError ? (
-          <div className="mt-5 border border-[#c1121f]/30 bg-[#c1121f]/10 px-4 py-3 text-sm text-red-100">
+          <div role="alert" aria-live="polite" className="mt-5 border border-[#c1121f]/35 bg-[#c1121f]/10 px-4 py-3 text-sm leading-6 text-red-100">
             {serverError}
           </div>
         ) : null}
 
-        <button type="submit" className="gtv-button-primary mt-7 flex w-full items-center justify-center gap-3" disabled={isSending}>
+        <button type="submit" className="gtv-button-primary mt-7 flex w-full items-center justify-center gap-3 disabled:cursor-not-allowed disabled:opacity-60" disabled={isSending}>
           {isSending ? <Loader2 className="size-5 animate-spin" /> : <ArrowRight className="size-5" />}
           {isSending ? t.submitting : t.submit}
         </button>
@@ -343,14 +409,16 @@ export function TestDriveForm({
             aria-label={t.advisor.close}
             onClick={closeAdvisorModal}
             disabled={isSending}
-            className="absolute inset-0 bg-black/85 backdrop-blur-md"
+            className="advisor-backdrop absolute inset-0 bg-black/82 backdrop-blur-sm"
           />
 
           <section
+            ref={modalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="advisor-dialog-title"
-            className="relative z-10 flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-[32px] border border-white/12 bg-[#0d0d0f] shadow-[0_-24px_90px_rgba(0,0,0,0.78)] sm:max-w-6xl sm:rounded-[32px] sm:shadow-[0_30px_140px_rgba(0,0,0,0.78)]"
+            aria-describedby="advisor-dialog-description"
+            className="advisor-dialog relative z-10 flex max-h-[min(94svh,58rem)] w-full flex-col overflow-hidden rounded-t-[28px] border border-white/12 bg-[#0d0d0f] shadow-[0_-24px_90px_rgba(0,0,0,0.7)] sm:max-w-6xl sm:rounded-[28px] sm:shadow-[0_30px_120px_rgba(0,0,0,0.68)]"
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-5 sm:px-8 sm:py-7">
               <div>
@@ -358,12 +426,13 @@ export function TestDriveForm({
                 <h3 id="advisor-dialog-title" className="mt-2 text-3xl font-semibold leading-tight text-white sm:text-4xl">
                   {t.advisor.modalTitle}
                 </h3>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400 sm:text-base sm:leading-7">
+                <p id="advisor-dialog-description" className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400 sm:text-base sm:leading-7">
                   {t.advisor.modalBody}
                 </p>
               </div>
               <button
                 type="button"
+                ref={modalCloseButtonRef}
                 onClick={closeAdvisorModal}
                 disabled={isSending}
                 aria-label={t.advisor.close}
@@ -373,14 +442,14 @@ export function TestDriveForm({
               </button>
             </div>
 
-            <div className="overflow-y-auto px-4 py-5 sm:px-8 sm:py-7">
+            <div className="overscroll-contain overflow-y-auto px-4 py-5 sm:px-8 sm:py-7">
               <div className="mb-4 flex items-center justify-between gap-4">
                 <p className="text-sm font-semibold text-white">{t.advisor.railTitle}</p>
                 <p className="text-xs uppercase tracking-[0.18em] text-zinc-500 sm:hidden">{t.advisor.railHint}</p>
               </div>
 
-              <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:overflow-visible sm:px-0" role="radiogroup">
-                <div className="flex min-w-max snap-x snap-mandatory gap-3 sm:grid sm:min-w-0 sm:grid-cols-5 sm:gap-4">
+              <div className="scrollbar-none -mx-4 snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 pb-4 sm:mx-0 sm:overflow-visible sm:px-0" role="radiogroup">
+                <div className="flex min-w-max gap-3 sm:grid sm:min-w-0 sm:grid-cols-5 sm:gap-4">
                   {salesAdvisors.map((advisor) => {
                     const isSelected = advisor.id === draftAdvisorId;
 
@@ -391,7 +460,7 @@ export function TestDriveForm({
                         role="radio"
                         aria-checked={isSelected}
                         onClick={() => setDraftAdvisorId(advisor.id)}
-                        className={`group w-[72vw] max-w-[260px] shrink-0 snap-center overflow-hidden rounded-[28px] border bg-[#141416] text-left transition duration-300 sm:w-auto sm:max-w-none ${
+                        className={`group w-[72vw] max-w-[260px] shrink-0 snap-start overflow-hidden rounded-[24px] border bg-[#141416] text-left transition duration-200 sm:w-auto sm:max-w-none ${
                           isSelected
                             ? "border-white shadow-[0_24px_70px_rgba(255,255,255,0.13)] sm:-translate-y-1"
                             : "border-white/12 hover:border-white/35"
@@ -421,22 +490,22 @@ export function TestDriveForm({
                           </span>
                         </div>
 
-                        <div className="min-h-[176px] border-t border-white/10 bg-[#141416] p-4">
+                        <div className="min-h-[184px] border-t border-white/10 bg-[#141416] p-4">
                           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#d6b77c]">
-                            {advisor.role}
+                            {localizeAdvisor(advisor, language).role}
                           </p>
                           <p className="mt-2 text-xl font-semibold leading-tight text-white">
-                            {advisor.name}
+                            {localizeAdvisor(advisor, language).name}
                           </p>
                           <p className="mt-3 text-sm leading-6 text-zinc-400">
-                            {advisor.isFallback ? t.advisor.teamOption : advisor.specialty}
+                            {advisor.isFallback ? t.advisor.teamOption : localizeAdvisor(advisor, language).specialty}
                           </p>
                           <div className="mt-4 flex flex-wrap gap-2">
                             <span className="rounded-full border border-white/10 px-2.5 py-1 text-[0.7rem] text-zinc-300">
-                              {advisor.languages}
+                              {localizeAdvisor(advisor, language).languages}
                             </span>
                             <span className="rounded-full border border-white/10 px-2.5 py-1 text-[0.7rem] text-zinc-300">
-                              {advisor.availability}
+                              {localizeAdvisor(advisor, language).availability}
                             </span>
                           </div>
                         </div>
@@ -450,18 +519,18 @@ export function TestDriveForm({
                 <div className="flex items-center gap-4">
                   {draftAdvisor.isFallback ? <AdvisorGroupCollage compact /> : <AdvisorAvatar advisor={draftAdvisor} size="detail" />}
                   <div className="min-w-0">
-                    <p className="truncate text-xl font-semibold text-white sm:text-2xl">{draftAdvisor.name}</p>
-                    <p className="mt-1 text-sm text-zinc-400">{draftAdvisor.role} · {draftAdvisor.availability}</p>
+                    <p className="truncate text-xl font-semibold text-white sm:text-2xl">{localizeAdvisor(draftAdvisor, language).name}</p>
+                    <p className="mt-1 text-sm text-zinc-400">{localizeAdvisor(draftAdvisor, language).role} · {localizeAdvisor(draftAdvisor, language).availability}</p>
                     <p className="mt-3 text-sm leading-6 text-zinc-400">
                       <span className="text-zinc-500">{t.advisor.specialty}: </span>
-                      {draftAdvisor.isFallback ? t.advisor.teamOption : draftAdvisor.specialty}
+                      {draftAdvisor.isFallback ? t.advisor.teamOption : localizeAdvisor(draftAdvisor, language).specialty}
                     </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid gap-3 border-t border-white/10 bg-black/25 px-5 py-4 sm:grid-cols-[0.4fr_1fr] sm:px-8 sm:py-5">
+            <div className="grid shrink-0 gap-3 border-t border-white/10 bg-[#09090a] px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:grid-cols-[0.4fr_1fr] sm:px-8 sm:py-5">
               <button
                 type="button"
                 onClick={closeAdvisorModal}
@@ -545,12 +614,55 @@ function appendAdvisorToMessage(message: string | undefined, advisorNote: string
   return [trimmedMessage, advisorNote].filter(Boolean).join(separator);
 }
 
+function localizeModel(model: PreferredModel, language: SiteLanguage) {
+  if (language !== "zh") return model;
+  return model
+    .replace("Option 1", "版本 1")
+    .replace("Option 2", "版本 2")
+    .replace("Option 4", "版本 4")
+    .replace("Option 5", "版本 5")
+    .replace("Gasoline", "汽油版")
+    .replace("Diesel", "柴油版");
+}
+
+function localizePreferredLanguage(item: (typeof preferredLanguages)[number], language: SiteLanguage) {
+  if (language !== "zh") return item;
+  return { Khmer: "高棉语", English: "英语", Chinese: "中文" }[item];
+}
+
+function localizeAdvisor(advisor: SalesAdvisor, language: SiteLanguage) {
+  if (language !== "zh") return advisor;
+  if (advisor.isFallback) {
+    return {
+      ...advisor,
+      name: "不指定顾问 — 由展厅安排",
+      role: "展厅团队",
+      languages: "高棉语 / 英语",
+      specialty: "我们会为您安排当前最合适的销售顾问。",
+      availability: "今日可接待",
+    };
+  }
+  const specialties: Record<string, string> = {
+    "Test Drive & Price Consultation": "试驾与价格咨询",
+    "Family SUV Consultation": "家庭 SUV 选购咨询",
+    "Showroom Visit & Vehicle Consultation": "展厅接待与车辆咨询",
+    "Booking Support": "预约协助",
+  };
+  return {
+    ...advisor,
+    role: "销售顾问",
+    languages: "高棉语 / 英语",
+    specialty: specialties[advisor.specialty] ?? advisor.specialty,
+    availability: "今日可接待",
+  };
+}
+
 function Field({ children, error, label }: { children: ReactNode; error?: string; label: string }) {
   return (
     <label className="grid gap-2">
       <span className="text-sm font-medium text-zinc-300">{label}</span>
       {children}
-      {error ? <span className="text-sm text-red-200">{error}</span> : null}
+      {error ? <span role="alert" className="text-sm leading-5 text-red-200">{error}</span> : null}
     </label>
   );
 }
